@@ -62,15 +62,24 @@ router.post('/', auth, (req, res) => {
     }
 
     const created = [];
-    for (const sub_id of subscription_ids) {
-      const sub = db.prepare('SELECT s.*, u.address FROM subscriptions s JOIN users u ON u.id = s.student_id WHERE s.id = ? AND s.mess_id = ?').get(sub_id, mess.id);
-      if (!sub) continue;
-      const result = db.prepare(`
-        INSERT INTO deliveries (subscription_id, student_id, mess_id, date, meal_type, delivery_address)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(sub_id, sub.student_id, mess.id, date, meal_type, sub.address);
-      created.push(result.lastInsertRowid);
-    }
+    const placeholders = subscription_ids.map(() => '?').join(',');
+    const subs = db.prepare(`
+      SELECT s.*, u.address FROM subscriptions s
+      JOIN users u ON u.id = s.student_id
+      WHERE s.id IN (${placeholders}) AND s.mess_id = ?
+    `).all(...subscription_ids, mess.id);
+
+    const insertDelivery = db.prepare(`
+      INSERT INTO deliveries (subscription_id, student_id, mess_id, date, meal_type, delivery_address)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    const insertMany = db.transaction((rows) => {
+      for (const sub of rows) {
+        const result = insertDelivery.run(sub.id, sub.student_id, mess.id, date, meal_type, sub.address);
+        created.push(result.lastInsertRowid);
+      }
+    });
+    insertMany(subs);
     return res.status(201).json({ success: true, data: { created_ids: created }, message: `${created.length} deliveries created` });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });

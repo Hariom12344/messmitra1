@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const auth = require('../middleware/auth');
 
-const JWT_SECRET = 'messmitra_jwt_secret_key_2024';
+const JWT_SECRET = process.env.JWT_SECRET || 'messmitra_jwt_secret_key_2024';
 
 // POST /api/auth/register
 router.post('/register', (req, res) => {

@@ -32,7 +32,7 @@ router.post('/', auth, (req, res) => {
       VALUES (?, ?, ?, ?)
     `).run(mess.id, day_of_week, meal_type, items);
 
-    const item = db.prepare('SELECT * FROM menu_items WHERE id = ?').get(result.lastInsertRowid);
+    const item = db.prepare('SELECT * FROM menu_items WHERE mess_id = ? AND day_of_week = ? AND meal_type = ?').get(mess.id, day_of_week, meal_type);
     return res.status(201).json({ success: true, data: item, message: 'Menu item added' });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });

@@ -39,10 +39,11 @@ export default function StudentDashboard() {
       setDeliveries(delRes.data.data || []);
 
       const menuData = {};
-      for (const sub of subs.filter(s => s.status === 'active')) {
+      const activeSubs = subs.filter(s => s.status === 'active');
+      await Promise.all(activeSubs.map(async (sub) => {
         const mRes = await api.get(`/menu/${sub.mess_id}`);
         menuData[sub.mess_id] = { mess_name: sub.mess_name, items: mRes.data.data || [] };
-      }
+      }));
       setMenuItems(menuData);
 
       if (subs.length > 0 && subs[0].id) {
