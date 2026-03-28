@@ -16,11 +16,10 @@ export default function StudentDashboard() {
 
   const [showModal, setShowModal] = useState(false);
   const [selectedMess, setSelectedMess] = useState(null);
-  const [subForm, setSubForm] = useState({ plan_type: 'monthly', start_date: new Date().toISOString().split('T')[0] });
+  const today = new Date().toISOString().split('T')[0];
+  const [subForm, setSubForm] = useState({ plan_type: 'monthly', start_date: today });
 
   const [attendanceForm, setAttendanceForm] = useState({ subscription_id: '', meal_type: 'lunch', status: 'present' });
-
-  const today = new Date().toISOString().split('T')[0];
   const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
 
   const loadData = async () => {

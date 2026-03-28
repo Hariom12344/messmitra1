@@ -62,24 +62,19 @@ router.post('/', auth, (req, res) => {
     const mess = db.prepare('SELECT * FROM mess_profiles WHERE id = ? AND is_active = 1').get(mess_id);
     if (!mess) return res.status(404).json({ success: false, message: 'Mess not found' });
 
-    let end_date;
-    let total_amount;
-    const start = new Date(start_date);
-    if (plan_type === 'daily') {
-      const end = new Date(start); end.setDate(end.getDate() + 1);
-      end_date = end.toISOString().split('T')[0];
-      total_amount = mess.daily_price;
-    } else if (plan_type === 'weekly') {
-      const end = new Date(start); end.setDate(end.getDate() + 7);
-      end_date = end.toISOString().split('T')[0];
-      total_amount = mess.weekly_price;
-    } else if (plan_type === 'monthly') {
-      const end = new Date(start); end.setMonth(end.getMonth() + 1);
-      end_date = end.toISOString().split('T')[0];
-      total_amount = mess.monthly_price;
-    } else {
+    const planConfig = {
+      daily:   { days: 1,  price: mess.daily_price },
+      weekly:  { days: 7,  price: mess.weekly_price },
+      monthly: { days: 30, price: mess.monthly_price },
+    };
+    if (!planConfig[plan_type]) {
       return res.status(400).json({ success: false, message: 'Invalid plan_type' });
     }
+    const start = new Date(start_date);
+    const end = new Date(start);
+    end.setDate(end.getDate() + planConfig[plan_type].days);
+    const end_date = end.toISOString().split('T')[0];
+    const total_amount = planConfig[plan_type].price;
 
     const result = db.prepare(`
       INSERT INTO subscriptions (student_id, mess_id, plan_type, start_date, end_date, total_amount)
