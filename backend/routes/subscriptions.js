@@ -74,7 +74,7 @@ router.post('/', auth, (req, res) => {
       end_date = end.toISOString().split('T')[0];
       total_amount = mess.weekly_price;
     } else if (plan_type === 'monthly') {
-      const end = new Date(start); end.setDate(end.getDate() + 30);
+      const end = new Date(start); end.setMonth(end.getMonth() + 1);
       end_date = end.toISOString().split('T')[0];
       total_amount = mess.monthly_price;
     } else {
